@@ -1,0 +1,20 @@
+[package]
+name = "plan-app"
+version = "0.1.0"
+description = "Infinite-canvas planner"
+license = "MIT"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+# The `_lib` suffix avoids a name clash with the binary target on Windows, where
+# cargo would otherwise produce two artifacts named plan_app and fail to link.
+name = "plan_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.0", features = [] }
+tauri-plugin-fs = "=2.8.0"

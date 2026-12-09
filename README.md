@@ -21,7 +21,8 @@ macOS and Linux builds are planned for later releases.
 ## Quickstart
 
 1. Download `Plan-APP_x.y.z_x64-setup.exe` from the [Releases](https://github.com/HerkusMantas/plan-app/releases) page.
-2. Run the installer and start **Plan APP** from the Start menu.
+   Until the first release, use a development build instead: open [Actions](https://github.com/HerkusMantas/plan-app/actions/workflows/build-windows.yml), select the latest green run, and download the **Plan-APP-windows** artifact (you need to be signed in to GitHub).
+2. Run the installer. The installer isn't code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. The installer adds a **Plan APP** shortcut to your desktop and Start menu.
 3. On first launch, pick a **workspace folder**. All boards go there, for example `Documents\Plan APP`.
 4. Click **New board** (`Ctrl+N`) and give it a name.
 5. Build your board:
