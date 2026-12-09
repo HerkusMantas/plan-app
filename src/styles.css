@@ -1,8 +1,44 @@
 :root {
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2328;
-  background: #f6f7f9;
+  /* Lets native controls (checkboxes, scrollbars) follow the same theme as the page. */
+  color-scheme: light dark;
   --accent: #3b82f6;
+  --bg: #f6f7f9;
+  --surface: #fff;
+  --surface-hover: #f0f2f5;
+  --tab-active: #e8f0fe;
+  --text: #1f2328;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-faint: #9ca3af;
+  --border: #e3e5e8;
+  --card-border: #d0d4da;
+  --group-border: #b6bcc6;
+  --danger: #b91c1c;
+  --success: #15803d;
+  --edge: #8b95a3;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Follows the Windows theme, as the React Flow canvas already does. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141414;
+    --surface: #1f2226;
+    --surface-hover: #2a2e33;
+    --tab-active: #1e3a5f;
+    --text: #e6e8eb;
+    --text-secondary: #c2c7ce;
+    --text-muted: #a3aab3;
+    --text-faint: #8a929c;
+    --border: #30353b;
+    --card-border: #3d434a;
+    --group-border: #5c636c;
+    --danger: #f87171;
+    --success: #4ade80;
+    --edge: #8b95a3;
+  }
 }
 
 html,
@@ -23,14 +59,14 @@ body,
   align-items: center;
   gap: 16px;
   padding: 8px 16px;
-  border-bottom: 1px solid #e3e5e8;
-  background: #fff;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
   font-size: 14px;
 }
 
 .save-status {
   flex-shrink: 0;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .board-tabs {
@@ -49,7 +85,7 @@ body,
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #4b5563;
+  color: var(--text-secondary);
   font: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -57,15 +93,15 @@ body,
   cursor: pointer;
 }
 .board-tab:hover:not(:disabled) {
-  background: #f0f2f5;
+  background: var(--surface-hover);
 }
 .board-tab:disabled {
   cursor: default;
   opacity: 0.5;
 }
 .board-tab--active {
-  background: #e8f0fe;
-  color: #1f2328;
+  background: var(--tab-active);
+  color: var(--text);
   font-weight: 600;
 }
 .board-tab--add {
@@ -82,8 +118,10 @@ body,
 .board-tab-input {
   width: 160px;
   padding: 5px 8px;
-  border: 1px solid #d0d4da;
+  border: 1px solid var(--card-border);
   border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
   font: inherit;
   outline: none;
 }
@@ -92,20 +130,20 @@ body,
 }
 .board-tab-input--invalid,
 .board-tab-input--invalid:focus {
-  border-color: #b91c1c;
+  border-color: var(--danger);
 }
 .board-tab-error {
-  color: #b91c1c;
+  color: var(--danger);
   font-size: 12px;
   white-space: nowrap;
 }
 .save-status--error {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .workspace {
   margin-left: auto;
-  color: #9ca3af;
+  color: var(--text-faint);
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,14 +165,11 @@ body,
   height: 100%;
   box-sizing: border-box;
   padding: 12px;
-  border: 2px solid #d0d4da;
+  border: 2px solid var(--card-border);
   border-radius: 8px;
-  background: #fff;
-  /* Set explicitly: .react-flow sets a light grey `color` for the arrow markers. */
-  color: #1f2328;
-  /* Cards are always light. Without this, checkboxes follow a dark OS theme and draw
-     as black squares on the white card. */
-  color-scheme: light;
+  background: var(--surface);
+  /* Set explicitly: .react-flow sets a grey `color` for the arrow markers. */
+  color: var(--text);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
   overflow: hidden;
 }
@@ -163,9 +198,10 @@ body,
   font-size: 14px;
   line-height: 1.45;
   background: transparent;
+  color: inherit;
 }
 .placeholder {
-  color: #9ca3af;
+  color: var(--text-faint);
 }
 
 .todo-card {
@@ -191,11 +227,11 @@ body,
 }
 .todo-progress {
   flex-shrink: 0;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .todo-progress--complete {
-  color: #15803d;
+  color: var(--success);
 }
 .todo-items {
   flex: 1;
@@ -232,7 +268,7 @@ body,
   text-overflow: ellipsis;
 }
 .todo-item--done .todo-text {
-  color: #9ca3af;
+  color: var(--text-faint);
   text-decoration: line-through;
 }
 .todo-remove {
@@ -240,7 +276,7 @@ body,
   padding: 0 4px;
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: var(--text-faint);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -252,14 +288,14 @@ body,
   visibility: visible;
 }
 .todo-remove:hover {
-  color: #b91c1c;
+  color: var(--danger);
 }
 .todo-add {
   align-self: flex-start;
   padding: 2px 0;
   border: none;
   background: transparent;
-  color: #6b7280;
+  color: var(--text-muted);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -285,7 +321,7 @@ body,
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  border: 2px dashed #b6bcc6;
+  border: 2px dashed var(--group-border);
   border-radius: 12px;
   background: rgb(59 130 246 / 0.04);
 }
@@ -295,7 +331,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9ca3af;
+  color: var(--text-faint);
   font-size: 15px;
   text-align: center;
   line-height: 1.6;
@@ -309,6 +345,7 @@ body,
   left: 0;
   border: none;
   background: transparent;
+  color: var(--text);
   font: inherit;
   font-weight: 600;
   font-size: 15px;
@@ -319,7 +356,8 @@ body,
   position: absolute;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   font-size: 12px;
   /* The label layer sits above the pane; without this it would block panning. */
   pointer-events: none;
@@ -327,7 +365,7 @@ body,
 
 /* The arrow marker uses currentColor; match it to the edge stroke. */
 .react-flow {
-  color: #8b95a3;
+  color: var(--edge);
 }
 .react-flow__edge.selected {
   color: var(--accent);
@@ -352,4 +390,17 @@ body,
   background: #fef3c7;
   color: #78350f;
   border-bottom: 1px solid #fcd34d;
+}
+
+@media (prefers-color-scheme: dark) {
+  .banner--error {
+    background: #3b1414;
+    color: #fecaca;
+    border-bottom-color: #7f1d1d;
+  }
+  .banner--warning {
+    background: #3a2a0a;
+    color: #fde68a;
+    border-bottom-color: #78350f;
+  }
 }
