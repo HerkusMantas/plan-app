@@ -38,7 +38,7 @@ cargo -V     # any recent stable
 Clone, install and run the desktop app in dev mode with hot reload:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/plan-app.git
+git clone https://github.com/HerkusMantas/plan-app.git
 cd plan-app
 npm install
 npm run tauri dev
@@ -187,7 +187,7 @@ Rules of thumb:
 
 ## Documentation
 
-Full documentation: [docs](https://github.com/YOUR-USERNAME/plan-app/wiki) <!-- TODO: replace with the real docs URL -->
+Full documentation: [docs](https://github.com/HerkusMantas/plan-app/wiki) <!-- TODO: replace with the real docs URL -->
 
 ## License
 

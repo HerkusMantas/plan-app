@@ -20,7 +20,7 @@ macOS and Linux builds are planned for later releases.
 
 ## Quickstart
 
-1. Download `Plan-APP_x.y.z_x64-setup.exe` from the [Releases](https://github.com/YOUR-USERNAME/plan-app/releases) page.
+1. Download `Plan-APP_x.y.z_x64-setup.exe` from the [Releases](https://github.com/HerkusMantas/plan-app/releases) page.
 2. Run the installer and start **Plan APP** from the Start menu.
 3. On first launch, pick a **workspace folder**. All boards go there, for example `Documents\Plan APP`.
 4. Click **New board** (`Ctrl+N`) and give it a name.
@@ -78,8 +78,8 @@ To see how the source code is organized, read [CONTRIBUTING.md](CONTRIBUTING.md#
 
 ## Documentation and help
 
-- Full documentation: [docs](https://github.com/YOUR-USERNAME/plan-app/wiki) <!-- TODO: replace with the real docs URL -->
-- Bugs and feature requests: [Issues](https://github.com/YOUR-USERNAME/plan-app/issues)
+- Full documentation: [docs](https://github.com/HerkusMantas/plan-app/wiki) <!-- TODO: replace with the real docs URL -->
+- Bugs and feature requests: [Issues](https://github.com/HerkusMantas/plan-app/issues)
 
 ## License
 
