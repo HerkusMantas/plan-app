@@ -72,6 +72,7 @@ Documents\Plan APP\            ← your workspace folder
 
 %APPDATA%\com.planapp.desktop\
 ├── settings.json              ← your settings
+├── window-state.json          ← window size and position; delete it to reset
 └── logs\                      ← attach these to bug reports
 ```
 
