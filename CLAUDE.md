@@ -131,4 +131,4 @@ Keep this file under 500 lines.
 
 ## Failure log
 
-(Empty. Every line here must come from a real mistake.)
+- React Flow 13: `onNodesChange` receives a `NodeChangeset`; use `changes.applyTo()` and `changes.toArray()`, not `applyNodeChanges`.

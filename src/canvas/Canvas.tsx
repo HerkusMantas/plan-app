@@ -25,6 +25,10 @@ interface CanvasProps {
 
 export function Canvas({ snapToGrid }: CanvasProps) {
   const nodes = useBoardStore((s) => s.nodes);
+  // Read once at mount (App re-mounts Canvas per board). React Flow's `fitView` on a board
+  // that opens empty waits for the first card to appear and then zooms to fit that one
+  // card, which jumps the view to maximum zoom right as the user starts working.
+  const [hasCardsOnOpen] = useState(() => useBoardStore.getState().nodes.length > 0);
   const edges = useBoardStore((s) => s.edges);
   const onNodesChange = useBoardStore((s) => s.onNodesChange);
   const onEdgesChange = useBoardStore((s) => s.onEdgesChange);
@@ -121,6 +125,13 @@ export function Canvas({ snapToGrid }: CanvasProps) {
       onDoubleClick={onDoubleClick}
     >
       <ArrowMarkerDefs />
+      {nodes.length === 0 ? (
+        <div className="empty-hint">
+          Double-click anywhere to add a card.
+          <br />
+          Press C for a card, G for a group. Drag from a card's edge dot to draw an arrow.
+        </div>
+      ) : null}
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -151,7 +162,13 @@ export function Canvas({ snapToGrid }: CanvasProps) {
         minZoom={0.05}
         maxZoom={4}
         deleteKeyCode={['Delete', 'Backspace']}
-        fitView
+        fitView={hasCardsOnOpen}
+        // A board with one or two cards would otherwise open zoomed in to 400%.
+        fitViewOptions={{ maxZoom: 1 }}
+        // Off because groups sit at zIndex -1 under cards. React Flow raises a selected
+        // node by 1000, which would put a selected group, and its tinted background,
+        // on top of every card inside it.
+        elevateNodesOnSelect={false}
         // Allowed by React Flow's MIT license. The maintainers ask projects that hide it
         // to consider sponsoring them: https://reactflow.dev/pro
         proOptions={{ hideAttribution: true }}

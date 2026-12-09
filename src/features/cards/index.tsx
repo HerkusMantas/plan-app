@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Handle, NodeResizer, Position, type Node, type NodeProps } from '@xyflow/react';
 import { useBoardStore } from '../../store/boardStore';
 import type { Feature } from '../types';
@@ -21,8 +21,28 @@ export function SideHandles() {
   return SIDES.map(([id, position]) => <Handle key={id} id={id} type="source" position={position} />);
 }
 
+/**
+ * True when the element's content is taller than the element. Re-measured on resize
+ * because the user can resize a card without the text changing.
+ */
+function useIsOverflowing(text: string | undefined) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setIsOverflowing(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [text]);
+  return [ref, isOverflowing] as const;
+}
+
 function TextCard({ id, data, selected }: NodeProps<TextNode>) {
   const [isEditing, setIsEditing] = useState(false);
+  const [textRef, isOverflowing] = useIsOverflowing(data.text);
   const updateCard = useBoardStore((s) => s.updateCard);
   const checkpoint = useBoardStore((s) => s.checkpoint);
 
@@ -46,7 +66,14 @@ function TextCard({ id, data, selected }: NodeProps<TextNode>) {
           }}
         />
       ) : (
-        <div className="card-text">{data.text || <span className="placeholder">Double-click to edit</span>}</div>
+        <div
+          ref={textRef}
+          // `nowheel` only when there is something to scroll. On every card it would stop
+          // the wheel from panning the board whenever the mouse is over any card.
+          className={isOverflowing ? 'card-text card-text--overflowing nowheel' : 'card-text'}
+        >
+          {data.text || <span className="placeholder">Double-click to edit</span>}
+        </div>
       )}
     </div>
   );

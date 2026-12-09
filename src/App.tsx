@@ -118,9 +118,12 @@ export function App({ storage, settings, settingsWarning }: AppProps) {
           {settingsWarning}
         </div>
       ) : null}
-      <ReactFlowProvider>
-        <Canvas snapToGrid={settings.snapToGrid} />
-      </ReactFlowProvider>
+      {boardId ? (
+        // Keyed by board so the viewport and Canvas state start fresh for each board.
+        <ReactFlowProvider key={boardId}>
+          <Canvas snapToGrid={settings.snapToGrid} />
+        </ReactFlowProvider>
+      ) : null}
     </div>
   );
 }
