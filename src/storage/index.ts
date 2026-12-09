@@ -5,6 +5,7 @@ import type { StorageAdapter } from './types';
 
 export type { BoardMeta, StorageAdapter } from './types';
 export { onAppClose } from './lifecycle';
+export { createBoard, validateBoardName } from './boards';
 
 /**
  * Picks the adapter once at startup. The rest of the app receives the adapter and never

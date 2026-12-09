@@ -2,9 +2,10 @@ import type { EdgeTypes, NodeTypes } from '@xyflow/react';
 import { cards } from './cards';
 import { groups } from './groups';
 import { arrows } from './arrows';
+import { todos } from './todos';
 import type { Command, Feature } from './types';
 
-export const features: Feature[] = [cards, arrows, groups];
+export const features: Feature[] = [cards, arrows, groups, todos];
 
 // Built once at module load. React Flow re-mounts every node when the nodeTypes object
 // identity changes, which drops focus and text selection and costs a full re-render, so

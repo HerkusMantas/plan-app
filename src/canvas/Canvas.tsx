@@ -129,7 +129,7 @@ export function Canvas({ snapToGrid }: CanvasProps) {
         <div className="empty-hint">
           Double-click anywhere to add a card.
           <br />
-          Press C for a card, G for a group. Drag from a card's edge dot to draw an arrow.
+          Press C for a card, T for a todo list, G for a group. Drag from a card's edge dot to draw an arrow.
         </div>
       ) : null}
       <ReactFlow

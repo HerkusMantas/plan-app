@@ -3,8 +3,9 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { Canvas } from './canvas/Canvas';
 import { fromJsonCanvas, toJsonCanvas } from './format/jsonCanvas';
 import type { Settings } from './settings/settings';
-import { onAppClose, type StorageAdapter } from './storage';
+import { createBoard, onAppClose, type BoardMeta, type StorageAdapter } from './storage';
 import { useBoardStore } from './store/boardStore';
+import { BoardTabs } from './ui/BoardTabs';
 
 const DEFAULT_BOARD = 'My board';
 
@@ -25,13 +26,20 @@ export function App({ storage, settings, settingsWarning }: AppProps) {
   // anything to save, without keeping a copy of the board around.
   const savedRevision = useRef(0);
   const pendingWrite = useRef<Promise<boolean> | null>(null);
+  const [boards, setBoards] = useState<BoardMeta[]>([]);
+  const [isSwitching, setIsSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       try {
-        const boards = await storage.listBoards();
-        const id = boards[0]?.id ?? DEFAULT_BOARD;
+        const listed = await storage.listBoards();
+        // A new workspace has no files yet. The default board only gets a file on its
+        // first save, so it's added to the tab list by hand.
+        const initial = listed.length > 0 ? listed : [{ id: DEFAULT_BOARD, name: DEFAULT_BOARD }];
+        const id = initial[0]?.id ?? DEFAULT_BOARD;
         const { nodes, edges } = fromJsonCanvas(await storage.getBoard(id));
+        setBoards(initial);
         savedRevision.current = 0;
         useBoardStore.getState().openBoard(id, nodes, edges);
       } catch (err) {
@@ -94,6 +102,50 @@ export function App({ storage, settings, settingsWarning }: AppProps) {
     };
   }, [flushChanges]);
 
+  const switchBoard = useCallback(
+    async (id: string) => {
+      setIsSwitching(true);
+      setSwitchError(null);
+      try {
+        // The current board must reach disk first. If that write fails, staying on it
+        // keeps the unsaved edits on screen, and the save status tells the user to retry.
+        if (!(await flushChanges())) return;
+        const doc = await storage.getBoard(id);
+        // Edits made while the file was loading would be lost by the switch below.
+        if (!(await flushChanges())) return;
+        const { nodes, edges } = fromJsonCanvas(doc);
+        savedRevision.current = 0;
+        useBoardStore.getState().openBoard(id, nodes, edges);
+        setStatus('saved');
+      } catch (err) {
+        // The current board stays open, so nothing gets written over the file that
+        // failed to load.
+        setSwitchError(`Could not open the board "${id}": ${String(err)}. The file was not changed. Fix or move it, then click its tab again.`);
+      } finally {
+        setIsSwitching(false);
+      }
+    },
+    [storage, flushChanges],
+  );
+
+  const addBoard = useCallback(
+    async (name: string): Promise<string | null> => {
+      try {
+        const meta = await createBoard(
+          storage,
+          name,
+          boards.map((b) => b.name),
+        );
+        setBoards((prev) => [...prev, meta].sort((a, b) => a.name.localeCompare(b.name)));
+        await switchBoard(meta.id);
+        return null;
+      } catch (err) {
+        return `Could not create the board: ${err instanceof Error ? err.message : String(err)}`;
+      }
+    },
+    [storage, boards, switchBoard],
+  );
+
   if (loadError) {
     return (
       <div className="fatal">
@@ -107,7 +159,17 @@ export function App({ storage, settings, settingsWarning }: AppProps) {
   return (
     <div className="app">
       <header className="topbar">
-        <strong>{boardId ?? 'Loading…'}</strong>
+        {boardId ? (
+          <BoardTabs
+            boards={boards}
+            activeId={boardId}
+            isBusy={isSwitching}
+            onSelect={(id) => void switchBoard(id)}
+            onCreate={addBoard}
+          />
+        ) : (
+          <strong>Loading…</strong>
+        )}
         <span className={`save-status save-status--${status}`}>{STATUS_TEXT[status]}</span>
         <span className="workspace" title={settings.workspaceFolder}>
           {settings.workspaceFolder}
@@ -116,6 +178,11 @@ export function App({ storage, settings, settingsWarning }: AppProps) {
       {settingsWarning ? (
         <div className="banner banner--warning" role="alert">
           {settingsWarning}
+        </div>
+      ) : null}
+      {switchError ? (
+        <div className="banner banner--error" role="alert">
+          {switchError}
         </div>
       ) : null}
       {boardId ? (

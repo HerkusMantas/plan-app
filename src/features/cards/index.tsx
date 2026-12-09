@@ -1,44 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Handle, NodeResizer, Position, type Node, type NodeProps } from '@xyflow/react';
+import { useState } from 'react';
+import { NodeResizer, type Node, type NodeProps } from '@xyflow/react';
+import { SideHandles } from '../../canvas/SideHandles';
 import { useBoardStore } from '../../store/boardStore';
+import { useIsOverflowing } from '../../ui/useIsOverflowing';
 import type { Feature } from '../types';
 
 type TextNode = Node<{ text?: string; color?: string }, 'text'>;
-
-// Handle ids are the JSON Canvas side names, so an arrow's attachment point survives a
-// round trip through the file (see format/jsonCanvas.ts).
-const SIDES = [
-  ['top', Position.Top],
-  ['right', Position.Right],
-  ['bottom', Position.Bottom],
-  ['left', Position.Left],
-] as const;
-
-export function SideHandles() {
-  // Every handle is a source. The canvas uses ConnectionMode.Loose, which lets a source
-  // connect to another source, so users can drag an arrow from any side in any direction
-  // without the extra overlapping target handles that strict mode would need.
-  return SIDES.map(([id, position]) => <Handle key={id} id={id} type="source" position={position} />);
-}
-
-/**
- * True when the element's content is taller than the element. Re-measured on resize
- * because the user can resize a card without the text changing.
- */
-function useIsOverflowing(text: string | undefined) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setIsOverflowing(el.scrollHeight > el.clientHeight + 1);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [text]);
-  return [ref, isOverflowing] as const;
-}
 
 function TextCard({ id, data, selected }: NodeProps<TextNode>) {
   const [isEditing, setIsEditing] = useState(false);

@@ -1,13 +1,15 @@
 import { exists, mkdir, readDir, readTextFile, remove, rename, writeTextFile } from '@tauri-apps/plugin-fs';
 import { join } from '@tauri-apps/api/path';
 import { parseJsonCanvas, type JsonCanvas } from '../format/jsonCanvas';
+import { FORBIDDEN_IN_FILE_NAMES } from './boards';
 import type { BoardMeta, StorageAdapter } from './types';
 
 const EXT = '.canvas';
 
-// Characters Windows forbids in file names. Board names come from the user, and a name
-// like "Q1: goals" would otherwise fail to save only on Windows.
-const FORBIDDEN = /[<>:"/\\|?*]/g;
+// Board names come from the user, and a name like "Q1: goals" would otherwise fail to
+// save only on Windows. New names are validated in boards.ts; this still covers boards
+// whose ids came from elsewhere.
+const FORBIDDEN = new RegExp(FORBIDDEN_IN_FILE_NAMES.source, 'g');
 
 export function boardIdToFileName(id: string): string {
   return id.replace(FORBIDDEN, '_').trim() + EXT;
