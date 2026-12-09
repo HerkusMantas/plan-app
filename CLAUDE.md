@@ -34,6 +34,14 @@ in the background only for screenshots or end-to-end checks, then stop them.
    - `identifier` in `src-tauri/tauri.conf.json`
 3. Change only what was asked. If you notice something else, mention it; don't fix it.
 4. If you had to assume anything, list it at the top of your summary.
+5. After every task, update the board `Plan APP development.canvas` in the workspace
+   folder (default `Documents\Plan APP`). Groups: "Padaryta" (done), "Nebaigta"
+   (started or documented but not working), "Norime padaryti" (planned), "Užrašai"
+   (known issues, decisions and why, open questions for the user, next version scope).
+   Move finished items to "Padaryta", add new open items, write the content in Lithuanian. Items are
+   `todo` cards: keep `planapp.data.items` and the Markdown `text` in sync (`toMarkdown`).
+   Read the file first and never overwrite one that fails to parse. Afterwards tell the
+   user to click another tab and back, because the app only reads a board when it opens it.
 
 ## Done means green
 
