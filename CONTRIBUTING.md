@@ -83,7 +83,7 @@ export const stickyNote: Feature = {
       label: 'New sticky note',
       shortcut: 'N',
       run: (ctx) =>
-        ctx.addNode({
+        ctx.addCard({
           type: 'sticky-note',
           position: ctx.cursorPosition(),
           width: 200,
@@ -100,7 +100,7 @@ Then register it in `src/features/registry.ts`:
 ```ts
 import { stickyNote } from './sticky-note';
 // ...
-export const features: Feature[] = [cards, links, groups, stickyNote];
+export const features: Feature[] = [cards, arrows, groups, stickyNote];
 ```
 
 Run `npm run tauri dev`, press `N` on the canvas, and the note appears. It shows up in the command palette (`Ctrl+K`) too and is saved to the `.canvas` file automatically.
@@ -115,7 +115,7 @@ The `features` array decides which node types, commands and toolbar buttons exis
 
 ```ts
 export const features: Feature[] = [
-  cards, links, groups, tasks,
+  cards, arrows, groups, tasks,
   ...(import.meta.env.DEV ? [drawing] : []), // dev builds only
 ];
 ```
@@ -127,8 +127,8 @@ Everything that reads or writes boards goes through the `StorageAdapter` interfa
 ```ts
 export interface StorageAdapter {
   listBoards(): Promise<BoardMeta[]>;
-  loadBoard(id: string): Promise<JsonCanvas>;
-  saveBoard(id: string, board: JsonCanvas): Promise<void>;
+  getBoard(id: string): Promise<JsonCanvas>;
+  updateBoard(id: string, board: JsonCanvas): Promise<void>;
   deleteBoard(id: string): Promise<void>;
 }
 ```
@@ -157,7 +157,7 @@ plan-app/
 │   ├── main.tsx                # Entry point: picks a storage adapter, mounts <App/>
 │   ├── App.tsx
 │   ├── canvas/                 # Canvas shell: React Flow setup, viewport, selection, shortcuts
-│   ├── features/               # One folder per feature (cards, links, groups, tasks, ...)
+│   ├── features/               # One folder per feature (cards, arrows, groups, tasks, ...)
 │   │   ├── types.ts            # Feature, Command, FeatureContext interfaces
 │   │   └── registry.ts         # List of enabled features
 │   ├── store/                  # Zustand stores: board state, undo/redo history, UI state
@@ -187,7 +187,7 @@ Rules of thumb:
 
 ## Documentation
 
-Full documentation: [docs](https://github.com/HerkusMantas/plan-app/wiki) <!-- TODO: replace with the real docs URL -->
+Full documentation: [docs/](docs/)
 
 ## License
 

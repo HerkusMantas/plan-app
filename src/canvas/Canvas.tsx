@@ -1,0 +1,165 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Background,
+  BackgroundVariant,
+  ConnectionMode,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  SelectionMode,
+  useReactFlow,
+} from '@xyflow/react';
+import { commands, edgeTypes, nodeTypes } from '../features/registry';
+import { ArrowMarkerDefs } from '../features/arrows';
+import type { FeatureContext } from '../features/types';
+import { useBoardStore } from '../store/boardStore';
+import { matchShortcut } from './shortcuts';
+
+// The background dot spacing and the snap step must be equal, or snapped cards visibly
+// sit between dots.
+const GRID = 20;
+
+interface CanvasProps {
+  snapToGrid: boolean;
+}
+
+export function Canvas({ snapToGrid }: CanvasProps) {
+  const nodes = useBoardStore((s) => s.nodes);
+  const edges = useBoardStore((s) => s.edges);
+  const onNodesChange = useBoardStore((s) => s.onNodesChange);
+  const onEdgesChange = useBoardStore((s) => s.onEdgesChange);
+  const onConnect = useBoardStore((s) => s.onConnect);
+  const checkpoint = useBoardStore((s) => s.checkpoint);
+  const { screenToFlowPosition } = useReactFlow();
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  // A ref, not state: the pointer moves on every frame and nothing renders from it.
+  const lastPointer = useRef<{ x: number; y: number } | null>(null);
+  const [isAltHeld, setIsAltHeld] = useState(false);
+
+  const ctx = useMemo<FeatureContext>(
+    () => ({
+      addCard(node) {
+        const id = node.id ?? crypto.randomUUID();
+        useBoardStore.getState().addCard({ ...node, id });
+        return id;
+      },
+      cursorPosition() {
+        let point = lastPointer.current;
+        if (!point) {
+          const rect = wrapperRef.current?.getBoundingClientRect();
+          point = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : { x: 0, y: 0 };
+        }
+        return screenToFlowPosition(point);
+      },
+    }),
+    [screenToFlowPosition],
+  );
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Alt') setIsAltHeld(true);
+
+      // Single-letter shortcuts would otherwise fire while the user types in a card.
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+
+      const { undo, redo } = useBoardStore.getState();
+      if (matchShortcut(e, 'Ctrl+Z')) {
+        e.preventDefault();
+        undo();
+        return;
+      }
+      // Both: Ctrl+Y is the Windows convention, Ctrl+Shift+Z the macOS/Linux one.
+      if (matchShortcut(e, 'Ctrl+Y') || matchShortcut(e, 'Ctrl+Shift+Z')) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      const command = commands.find((c) => c.shortcut && matchShortcut(e, c.shortcut));
+      if (command) {
+        e.preventDefault();
+        command.run(ctx);
+      }
+    }
+    function onKeyUp(e: KeyboardEvent) {
+      if (e.key === 'Alt') setIsAltHeld(false);
+    }
+    // If Alt is released while the window is in the background, keyup never arrives
+    // and snapping would stay off until the next Alt press.
+    function onBlur() {
+      setIsAltHeld(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [ctx]);
+
+  const onDoubleClick = useCallback(
+    (e: React.MouseEvent) => {
+      // React Flow has no pane double-click callback. Checking the target class keeps a
+      // double-click on a card (which opens its editor) from also creating a new card.
+      if (!(e.target as HTMLElement).classList.contains('react-flow__pane')) return;
+      lastPointer.current = { x: e.clientX, y: e.clientY };
+      commands.find((c) => c.id === 'cards.create')?.run(ctx);
+    },
+    [ctx],
+  );
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="canvas"
+      onPointerMove={(e) => (lastPointer.current = { x: e.clientX, y: e.clientY })}
+      onPointerLeave={() => (lastPointer.current = null)}
+      onDoubleClick={onDoubleClick}
+    >
+      <ArrowMarkerDefs />
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        // One undo step per drag or resize, taken before the first movement. The store
+        // can't do this itself because it only sees per-frame position changes.
+        onNodeDragStart={checkpoint}
+        onSelectionDragStart={checkpoint}
+        connectionMode={ConnectionMode.Loose}
+        snapToGrid={snapToGrid && !isAltHeld}
+        snapGrid={[GRID, GRID]}
+        // Double-click is "new card" (see onDoubleClick); zooming on it as well would
+        // move the board under the card that was just placed.
+        zoomOnDoubleClick={false}
+        // Miro-style navigation: wheel pans, Ctrl+wheel zooms, left-drag on empty space
+        // draws a selection box, middle mouse or Space+drag pans.
+        panOnScroll
+        selectionOnDrag
+        selectionMode={SelectionMode.Partial}
+        panOnDrag={[1]}
+        // Large boards: only nodes in the viewport are rendered. It costs a little while
+        // panning on small boards, and it's what keeps a 2,000-card board at 60 fps.
+        onlyRenderVisibleElements
+        minZoom={0.05}
+        maxZoom={4}
+        deleteKeyCode={['Delete', 'Backspace']}
+        fitView
+        // Allowed by React Flow's MIT license. The maintainers ask projects that hide it
+        // to consider sponsoring them: https://reactflow.dev/pro
+        proOptions={{ hideAttribution: true }}
+      >
+        <Background variant={BackgroundVariant.Dots} gap={GRID} />
+        <MiniMap pannable zoomable />
+        <Controls showInteractive={false} />
+      </ReactFlow>
+    </div>
+  );
+}

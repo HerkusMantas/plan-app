@@ -78,7 +78,7 @@ To see how the source code is organized, read [CONTRIBUTING.md](CONTRIBUTING.md#
 
 ## Documentation and help
 
-- Full documentation: [docs](https://github.com/HerkusMantas/plan-app/wiki) <!-- TODO: replace with the real docs URL -->
+- Full documentation: [docs/](docs/)
 - Bugs and feature requests: [Issues](https://github.com/HerkusMantas/plan-app/issues)
 
 ## License
