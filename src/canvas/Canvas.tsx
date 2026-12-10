@@ -34,6 +34,7 @@ export function Canvas({ snapToGrid }: CanvasProps) {
   const onEdgesChange = useBoardStore((s) => s.onEdgesChange);
   const onConnect = useBoardStore((s) => s.onConnect);
   const checkpoint = useBoardStore((s) => s.checkpoint);
+  const fitGroups = useBoardStore((s) => s.fitGroups);
   const { screenToFlowPosition } = useReactFlow();
 
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -129,7 +130,7 @@ export function Canvas({ snapToGrid }: CanvasProps) {
         <div className="empty-hint">
           Double-click anywhere to add a card.
           <br />
-          Press C for a card, T for a todo list, G for a group. Drag from a card's edge dot to draw an arrow.
+          Press C for a card, T for a todo list, G for a group. Click a + on a card's edge to add a linked card, or drag it to draw an arrow.
         </div>
       ) : null}
       <ReactFlow
@@ -144,7 +145,13 @@ export function Canvas({ snapToGrid }: CanvasProps) {
         // can't do this itself because it only sees per-frame position changes.
         onNodeDragStart={checkpoint}
         onSelectionDragStart={checkpoint}
+        // Groups grow once the card is dropped, not on every frame of the drag.
+        onNodeDragStop={fitGroups}
+        onSelectionDragStop={fitGroups}
         connectionMode={ConnectionMode.Loose}
+        // Off so that a click on a card's "+" adds a child card (see SideHandles).
+        // Arrows are still drawn by dragging from the "+".
+        connectOnClick={false}
         snapToGrid={snapToGrid && !isAltHeld}
         snapGrid={[GRID, GRID]}
         // Double-click is "new card" (see onDoubleClick); zooming on it as well would

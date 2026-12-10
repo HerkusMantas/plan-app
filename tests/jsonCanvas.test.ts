@@ -28,6 +28,29 @@ describe('JSON Canvas mapping', () => {
     expect(fromJsonCanvas(doc).nodes[0]).toMatchObject({ type: 'sticky-note', data: { text: 'Buy milk', color: '#fde68a' } });
   });
 
+  it('keeps a collapsed card collapsed through a save and load', () => {
+    const nodes: Node[] = [
+      { id: 'a', type: 'text', position: { x: 0, y: 0 }, width: 200, height: 60, data: { text: 'Lenta', collapsed: true } },
+      { id: 'b', type: 'text', position: { x: 0, y: 0 }, width: 200, height: 60, data: { text: 'Open' } },
+      { id: 't', type: 'todo', position: { x: 0, y: 0 }, width: 200, height: 60, data: { text: '', items: [], collapsed: true } },
+    ];
+    const doc = toJsonCanvas(nodes, []);
+    expect(doc.nodes?.[0]).toMatchObject({ type: 'text', collapsed: true });
+    // Absent rather than false, so files without collapsed cards look exactly as before.
+    expect(doc.nodes?.[1]).not.toHaveProperty('collapsed');
+    const back = fromJsonCanvas(doc).nodes;
+    expect(back[0]?.data).toMatchObject({ collapsed: true });
+    expect(back[1]?.data).not.toHaveProperty('collapsed');
+    expect(back[2]).toMatchObject({ type: 'todo', data: { collapsed: true } });
+  });
+
+  it('ignores a collapsed field that is not exactly true', () => {
+    // A hand-edited file, so it goes through the parser like a file read from disk.
+    const doc = parseJsonCanvas('{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":10,"height":10,"collapsed":"yes"}]}');
+    const { nodes } = fromJsonCanvas(doc);
+    expect(nodes[0]?.data).not.toHaveProperty('collapsed');
+  });
+
   it('drops edges that point to missing nodes', () => {
     const { edges } = fromJsonCanvas({
       nodes: [{ id: 'a', type: 'text', x: 0, y: 0, width: 10, height: 10 }],

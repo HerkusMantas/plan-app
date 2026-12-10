@@ -1,22 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NodeResizer, type Node, type NodeProps } from '@xyflow/react';
+import { CollapseToggle } from '../../canvas/CollapseToggle';
 import { SideHandles } from '../../canvas/SideHandles';
 import { useBoardStore } from '../../store/boardStore';
 import { useIsOverflowing } from '../../ui/useIsOverflowing';
 import type { Feature } from '../types';
 
-type TextNode = Node<{ text?: string; color?: string }, 'text'>;
+type TextNode = Node<{ text?: string; color?: string; collapsed?: boolean }, 'text'>;
 
 function TextCard({ id, data, selected }: NodeProps<TextNode>) {
-  const [isEditing, setIsEditing] = useState(false);
+  // A card created with the "+" on another card's edge opens ready to type in.
+  const [isEditing, setIsEditing] = useState(() => useBoardStore.getState().editingCardId === id);
   const [textRef, isOverflowing] = useIsOverflowing(data.text);
   const updateCard = useBoardStore((s) => s.updateCard);
   const checkpoint = useBoardStore((s) => s.checkpoint);
+  const fitGroups = useBoardStore((s) => s.fitGroups);
+
+  useEffect(() => {
+    // Cleared once read, or the editor would reopen whenever the card scrolls back into
+    // view: off-screen cards are unmounted and mounted again.
+    const { editingCardId, clearEditingCard } = useBoardStore.getState();
+    if (editingCardId === id) clearEditingCard();
+  }, [id]);
 
   return (
     <div className="card" style={data.color ? { borderColor: data.color } : undefined} onDoubleClick={() => setIsEditing(true)}>
-      <NodeResizer isVisible={selected} minWidth={80} minHeight={40} onResizeStart={checkpoint} />
+      <NodeResizer isVisible={selected} minWidth={80} minHeight={40} onResizeStart={checkpoint} onResizeEnd={fitGroups} />
       <SideHandles />
+      <CollapseToggle id={id} isCollapsed={data.collapsed === true} />
       {isEditing ? (
         <textarea
           // `nodrag` stops React Flow from treating text selection as a card drag, and

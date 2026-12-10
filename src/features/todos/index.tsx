@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { NodeResizer, type Node, type NodeProps } from '@xyflow/react';
+import { CollapseToggle } from '../../canvas/CollapseToggle';
 import { SideHandles } from '../../canvas/SideHandles';
 import { useBoardStore } from '../../store/boardStore';
 import { useIsOverflowing } from '../../ui/useIsOverflowing';
@@ -15,7 +16,7 @@ import {
   type TodoItem,
 } from './todoList';
 
-type TodoNode = Node<{ title?: string; items?: unknown; text?: string; color?: string }, 'todo'>;
+type TodoNode = Node<{ title?: string; items?: unknown; text?: string; color?: string; collapsed?: boolean }, 'todo'>;
 
 /**
  * Takes one undo step on the first change after a field gets focus, so typing a whole
@@ -37,6 +38,7 @@ function useEditCheckpoint() {
 function TodoCard({ id, data, selected }: NodeProps<TodoNode>) {
   const updateCard = useBoardStore((s) => s.updateCard);
   const checkpoint = useBoardStore((s) => s.checkpoint);
+  const fitGroups = useBoardStore((s) => s.fitGroups);
   const edit = useEditCheckpoint();
   const title = data.title ?? '';
   const items = readItems(data.items);
@@ -61,7 +63,7 @@ function TodoCard({ id, data, selected }: NodeProps<TodoNode>) {
 
   return (
     <div className="card todo-card" style={data.color ? { borderColor: data.color } : undefined}>
-      <NodeResizer isVisible={selected} minWidth={160} minHeight={80} onResizeStart={checkpoint} />
+      <NodeResizer isVisible={selected} minWidth={160} minHeight={80} onResizeStart={checkpoint} onResizeEnd={fitGroups} />
       <SideHandles />
       <div className="todo-header">
         <input
@@ -83,6 +85,7 @@ function TodoCard({ id, data, selected }: NodeProps<TodoNode>) {
             {done}/{items.length}
           </span>
         ) : null}
+        <CollapseToggle id={id} isCollapsed={data.collapsed === true} />
       </div>
       <ul ref={listRef} className={isOverflowing ? 'todo-items nowheel' : 'todo-items'}>
         {items.map((item, index) => (

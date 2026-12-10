@@ -11,10 +11,12 @@ type GroupNode = Node<{ label?: string; color?: string }, 'group'>;
 function Group({ id, data, selected }: NodeProps<GroupNode>) {
   const updateCard = useBoardStore((s) => s.updateCard);
   const checkpoint = useBoardStore((s) => s.checkpoint);
+  const fitGroups = useBoardStore((s) => s.fitGroups);
 
   return (
     <div className="group" style={data.color ? { borderColor: data.color } : undefined}>
-      <NodeResizer isVisible={selected} minWidth={120} minHeight={80} onResizeStart={checkpoint} />
+      {/* After a resize the group grows back over cards it was dragged across. */}
+      <NodeResizer isVisible={selected} minWidth={120} minHeight={80} onResizeStart={checkpoint} onResizeEnd={fitGroups} />
       <input
         className="group-label nodrag"
         value={data.label ?? ''}

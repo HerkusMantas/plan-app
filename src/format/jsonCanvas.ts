@@ -20,6 +20,12 @@ export interface JsonCanvasNode {
   file?: string;
   url?: string;
   label?: string;
+  /**
+   * Plan APP extension: the cards this one points to are hidden. Kept as a plain field
+   * because the spec allows extra fields, and Obsidian then still opens the board, only
+   * with everything expanded.
+   */
+  collapsed?: boolean;
   /** Plan APP extension: original node type and data for types the spec doesn't have. */
   planapp?: { type: string; data: Record<string, unknown> };
   [extra: string]: unknown;
@@ -56,6 +62,8 @@ export function toJsonCanvas(nodes: Node[], edges: Edge[]): JsonCanvas {
         width: Math.round(n.width ?? n.measured?.width ?? FALLBACK_SIZE.width),
         height: Math.round(n.height ?? n.measured?.height ?? FALLBACK_SIZE.height),
         ...(typeof data.color === 'string' ? { color: data.color } : {}),
+        // Left out unless true, so boards without collapsed cards are written as before.
+        ...(data.collapsed === true ? { collapsed: true } : {}),
       };
 
       if (n.type === 'text' || n.type === undefined) {
@@ -109,7 +117,14 @@ export function fromJsonCanvas(doc: JsonCanvas): { nodes: Node[]; edges: Edge[] 
       const node: Node = {
         ...common,
         type,
-        data: { text: n.text, file: n.file, url: n.url, label: n.label, color: n.color },
+        data: {
+          text: n.text,
+          file: n.file,
+          url: n.url,
+          label: n.label,
+          color: n.color,
+          ...(n.collapsed === true ? { collapsed: true } : {}),
+        },
       };
       if (type === 'group') {
         // Groups must render under the cards that sit on them, otherwise they swallow
