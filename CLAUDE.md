@@ -38,10 +38,17 @@ in the background only for screenshots or end-to-end checks, then stop them.
    folder (default `Documents\Plan APP`). Groups: "Padaryta" (done), "Nebaigta"
    (started or documented but not working), "Norime padaryti" (planned), "Užrašai"
    (known issues, decisions and why, open questions for the user, next version scope).
-   Move finished items to "Padaryta", add new open items, write the content in Lithuanian. Items are
+   Move finished items to "Padaryta", add new open items, write the content in Lithuanian.
+   Keep the "Funkcionalumo medis" group in step: a tree of arrows from "Plan APP" to areas
+   to features, with the card border color as status (`#22c55e` done, `#f59e0b`
+   unfinished, `#6b7280` planned). Cards need at least 52 px height per text line. Items are
    `todo` cards: keep `planapp.data.items` and the Markdown `text` in sync (`toMarkdown`).
    Read the file first and never overwrite one that fails to parse. Afterwards tell the
    user to click another tab and back, because the app only reads a board when it opens it.
+6. At the start of a session, read that board. If the user hasn't said what to do,
+   propose the next task from "Nebaigta" or "Norime padaryti". Treat items the user
+   checked or added under "Klausimai jums" as their decisions. Rule 1 still applies:
+   post a plan and wait for approval before writing code.
 
 ## Done means green
 
