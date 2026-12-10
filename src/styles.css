@@ -151,6 +151,36 @@ body,
   max-width: 40%;
 }
 
+.group-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.group-tab {
+  flex-shrink: 0;
+  max-width: 220px;
+  padding: 4px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.group-tab:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
 /* React Flow needs a parent with an explicit size, or it renders at 0 px height. */
 .canvas {
   position: relative;

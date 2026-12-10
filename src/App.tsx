@@ -6,6 +6,7 @@ import type { Settings } from './settings/settings';
 import { createBoard, onAppClose, type BoardMeta, type StorageAdapter } from './storage';
 import { useBoardStore } from './store/boardStore';
 import { BoardTabs } from './ui/BoardTabs';
+import { GroupTabBar } from './ui/GroupTabBar';
 
 const DEFAULT_BOARD = 'My board';
 
@@ -188,6 +189,7 @@ export function App({ storage, settings, settingsWarning }: AppProps) {
       {boardId ? (
         // Keyed by board so the viewport and Canvas state start fresh for each board.
         <ReactFlowProvider key={boardId}>
+          <GroupTabBar />
           <Canvas snapToGrid={settings.snapToGrid} />
         </ReactFlowProvider>
       ) : null}
